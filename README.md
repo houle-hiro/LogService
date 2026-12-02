@@ -76,6 +76,29 @@ auth:
 
 鉴权方式三选一：请求头 `X-Token`、查询参数 `token`、网页会话 cookie。完整字段与错误码见 [API.md](API.md)。
 
+## 命令行客户端
+
+仓库自带 CLI 客户端 `cmd/filehub`，与服务端同一套代码，只用标准库。
+
+```bash
+# 编译（仓库根目录）
+go build -o filehub ./cmd/filehub
+
+# 上传
+./filehub upload ./build.log ./app.tar.gz
+
+# 查询
+./filehub list
+./filehub list log
+
+# 下载
+./filehub download -o ./downloads build.log
+```
+
+默认连 `http://81.70.210.89:8080`，用户名 `houle`，口令内置在源码顶部。可用 `-server`、`-user`、`-token` 或环境变量 `FILEHUB_SERVER`、`FILEHUB_USER`、`FILEHUB_TOKEN` 覆盖，全局参数要写在子命令之前。
+
+口令是明文，`cmd/filehub/main.go` 这份文件不要外传。
+
 ## 存储结构
 
 ```
@@ -93,7 +116,9 @@ data/
 
 ```
 LogService/
-├── cmd/server/main.go
+├── cmd/
+│   ├── server/main.go   # 服务端
+│   └── filehub/main.go  # CLI 客户端
 ├── configs/config.yaml
 ├── internal/
 │   ├── api/          # HTTP 处理器与网页模板
@@ -101,6 +126,7 @@ LogService/
 │   ├── middleware/   # 日志、限流、鉴权、会话、Panic 恢复
 │   ├── model/        # 数据模型
 │   └── service/      # 存储、校验、清理
+├── docs/                # 设计与改造方案
 ├── run.sh
 └── e2e_test.py
 ```
